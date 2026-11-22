@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:soko_mtandao/features/system_admin/data/system_admin_service.dart';
 import 'package:soko_mtandao/features/system_admin/presentation/widgets/admin_widgets.dart';
 import 'package:soko_mtandao/router/route_names.dart';
 import 'package:soko_mtandao/widgets/persona_switcher_button.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SystemAdminDashboardScreen extends StatefulWidget {
   const SystemAdminDashboardScreen({super.key});
@@ -14,14 +14,61 @@ class SystemAdminDashboardScreen extends StatefulWidget {
 
 class _SystemAdminDashboardScreenState
     extends State<SystemAdminDashboardScreen> {
-  final _service = SystemAdminService();
-  late Future<SystemAdminSnapshot> _future = _service.fetchSnapshot();
+  static const _metrics = <(String, String, IconData, String)>[
+    (
+      'kyc',
+      'KYC awaiting review',
+      Icons.verified_user_outlined,
+      RouteNames.systemAdminKycQueue,
+    ),
+    (
+      'applications',
+      'Pending manager applications',
+      Icons.business_center_outlined,
+      RouteNames.systemAdminManagerApplications,
+    ),
+    (
+      'payouts',
+      'Pending payout accounts',
+      Icons.account_balance_outlined,
+      '/system-admin/payout-accounts',
+    ),
+    (
+      'disputes',
+      'Open disputes',
+      Icons.report_problem_outlined,
+      RouteNames.systemAdminDisputes,
+    ),
+    (
+      'freezes',
+      'Active account freezes',
+      Icons.lock_person_outlined,
+      RouteNames.systemAdminAccounts,
+    ),
+    (
+      'refund_breaches',
+      'Refund SLA breaches',
+      Icons.timer_off_outlined,
+      RouteNames.systemAdminCompliance,
+    ),
+    (
+      'investigations',
+      'Flagged investigation events',
+      Icons.manage_search_outlined,
+      RouteNames.systemAdminCompliance,
+    ),
+  ];
+  late Map<String, Future<dynamic>> _counts = _loadCounts();
 
-  void _refresh() {
-    setState(() {
-      _future = _service.fetchSnapshot();
-    });
-  }
+  Map<String, Future<dynamic>> _loadCounts() => {
+    for (final metric in _metrics)
+      metric.$1: Supabase.instance.client.rpc(
+        'admin_dashboard_count',
+        params: {'p_metric': metric.$1},
+      ),
+  };
+
+  void _refresh() => setState(() => _counts = _loadCounts());
 
   @override
   Widget build(BuildContext context) {
@@ -30,108 +77,52 @@ class _SystemAdminDashboardScreenState
       actions: [
         const PersonaSwitcherButton(),
         IconButton(
-          tooltip: 'Refresh',
-          icon: const Icon(Icons.refresh),
+          tooltip: 'Refresh counts',
           onPressed: _refresh,
+          icon: const Icon(Icons.refresh),
         ),
       ],
-      child: AdminLoadView<SystemAdminSnapshot>(
-        future: _future,
-        onRetry: _refresh,
-        builder: (context, snapshot) {
-          return RefreshIndicator(
-            onRefresh: () async => _refresh(),
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                Text(
-                  'Operations dashboard',
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Review operational queues, compliance risk, and account controls.',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 16),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final wide = constraints.maxWidth >= 760;
-                    return GridView.count(
-                      crossAxisCount: wide ? 2 : 1,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      childAspectRatio: wide ? 4.4 : 4,
-                      crossAxisSpacing: 8,
-                      mainAxisSpacing: 8,
-                      children: [
-                        AdminMetricCard(
-                          label: 'KYC requiring review',
-                          value: snapshot.kycQueue.length.toString(),
-                          icon: Icons.verified_user_outlined,
-                          route: RouteNames.systemAdminKycQueue,
-                        ),
-                        AdminMetricCard(
-                          label: 'Manager applications',
-                          value: snapshot.managerApplications.length.toString(),
-                          icon: Icons.business_center_outlined,
-                          route: RouteNames.systemAdminManagerApplications,
-                        ),
-                        AdminMetricCard(
-                          label: 'Open disputes',
-                          value: snapshot.disputes.length.toString(),
-                          icon: Icons.report_problem_outlined,
-                          route: RouteNames.systemAdminDisputes,
-                        ),
-                        AdminMetricCard(
-                          label: 'Active account freezes',
-                          value: snapshot.activeFreezes.length.toString(),
-                          icon: Icons.lock_person_outlined,
-                          route: RouteNames.systemAdminAccounts,
-                        ),
-                        AdminMetricCard(
-                          label: 'Refund SLA breaches',
-                          value: snapshot.breachedRefunds.toString(),
-                          icon: Icons.timer_off_outlined,
-                          route: RouteNames.systemAdminCompliance,
-                        ),
-                        AdminMetricCard(
-                          label: 'Flagged investigation events',
-                          value: snapshot.investigations.length.toString(),
-                          icon: Icons.manage_search_outlined,
-                          route: RouteNames.systemAdminCompliance,
-                        ),
-                      ],
-                    );
-                  },
-                ),
-                const AdminSectionTitle(title: 'Operating policy'),
-                Card(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AdminInfoRow(
-                          label: 'Audit retention',
-                          value: '${snapshot.retentionDays} days',
-                        ),
-                        const AdminInfoRow(
-                          label: 'Admin actions',
-                          value:
-                              'KYC, manager reviews, disputes, account freezes, and retention changes are audited by backend RPCs.',
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(
+            'Operations dashboard',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Review operational queues, compliance risk, and account controls.',
+          ),
+          const SizedBox(height: 16),
+          for (final metric in _metrics)
+            FutureBuilder<dynamic>(
+              future: _counts[metric.$1],
+              builder: (context, snapshot) => AdminMetricCard(
+                label: snapshot.hasError
+                    ? '${metric.$2} (count unavailable; refresh to retry)'
+                    : metric.$2,
+                value: snapshot.connectionState != ConnectionState.done
+                    ? '…'
+                    : snapshot.hasError
+                    ? '–'
+                    : '${snapshot.data}',
+                icon: metric.$3,
+                route: metric.$4,
+              ),
             ),
-          );
-        },
+          const AdminMetricCard(
+            label: 'Operations report',
+            value: 'View',
+            icon: Icons.assessment_outlined,
+            route: '/system-admin/reports',
+          ),
+          const AdminMetricCard(
+            label: 'Case notifications',
+            value: 'View',
+            icon: Icons.notifications_outlined,
+            route: '/system-admin/notifications',
+          ),
+        ],
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:soko_mtandao/router/route_names.dart';
 
 class AdminPage extends StatelessWidget {
   final String title;
@@ -16,10 +17,65 @@ class AdminPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        actions: actions,
+      drawer: Drawer(
+        child: SafeArea(
+          child: ListView(
+            children: [
+              const DrawerHeader(child: Text('System administration')),
+              for (final item in <(String, IconData, String)>[
+                (
+                  'Dashboard',
+                  Icons.dashboard_outlined,
+                  RouteNames.systemAdminHome,
+                ),
+                (
+                  'KYC reviews',
+                  Icons.verified_user_outlined,
+                  RouteNames.systemAdminKycQueue,
+                ),
+                (
+                  'Manager applications',
+                  Icons.business_center_outlined,
+                  RouteNames.systemAdminManagerApplications,
+                ),
+                (
+                  'Payout accounts',
+                  Icons.account_balance_outlined,
+                  '/system-admin/payout-accounts',
+                ),
+                (
+                  'Disputes',
+                  Icons.report_problem_outlined,
+                  RouteNames.systemAdminDisputes,
+                ),
+                (
+                  'Accounts',
+                  Icons.people_outline,
+                  RouteNames.systemAdminAccounts,
+                ),
+                (
+                  'Compliance & refunds',
+                  Icons.gavel_outlined,
+                  RouteNames.systemAdminCompliance,
+                ),
+                ('Reports', Icons.assessment_outlined, '/system-admin/reports'),
+                ('Notifications', Icons.notifications_outlined, '/system-admin/notifications'),
+                ('Audit history', Icons.history, '/system-admin/audit'),
+                ('Profile', Icons.person_outline, RouteNames.profile),
+              ])
+                ListTile(
+                  leading: Icon(item.$2),
+                  title: Text(item.$1),
+                  onTap: () {
+                    Navigator.pop(context);
+                    context.go(item.$3);
+                  },
+                ),
+            ],
+          ),
+        ),
       ),
+      appBar: AppBar(title: Text(title), actions: actions),
       body: child,
     );
   }
@@ -55,10 +111,7 @@ class AdminLoadView<T> extends StatelessWidget {
                 children: [
                   const Icon(Icons.error_outline, size: 32),
                   const SizedBox(height: 12),
-                  Text(
-                    snapshot.error.toString(),
-                    textAlign: TextAlign.center,
-                  ),
+                  Text(snapshot.error.toString(), textAlign: TextAlign.center),
                   if (onRetry != null) ...[
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
@@ -146,10 +199,7 @@ class AdminMetricCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      value,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
+                    Text(value, style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 2),
                     Text(label),
                   ],
@@ -168,11 +218,7 @@ class AdminInfoRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const AdminInfoRow({
-    super.key,
-    required this.label,
-    required this.value,
-  });
+  const AdminInfoRow({super.key, required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -224,10 +270,7 @@ class AdminSectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 18, bottom: 8),
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.titleMedium,
-      ),
+      child: Text(title, style: Theme.of(context).textTheme.titleMedium),
     );
   }
 }

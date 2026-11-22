@@ -52,6 +52,11 @@ import 'package:soko_mtandao/features/system_admin/presentation/screens/system_a
 import 'package:soko_mtandao/features/system_admin/presentation/screens/system_admin_kyc_review_screen.dart';
 import 'package:soko_mtandao/features/system_admin/presentation/screens/system_admin_manager_application_review_screen.dart';
 import 'package:soko_mtandao/features/system_admin/presentation/screens/system_admin_manager_applications_screen.dart';
+import 'package:soko_mtandao/features/system_admin/presentation/screens/system_admin_payout_accounts_screen.dart';
+import 'package:soko_mtandao/features/system_admin/presentation/screens/system_admin_refund_review_screen.dart';
+import 'package:soko_mtandao/features/system_admin/presentation/screens/system_admin_operations_report_screen.dart';
+import 'package:soko_mtandao/features/system_admin/presentation/screens/system_admin_notifications_screen.dart';
+import 'package:soko_mtandao/features/system_admin/presentation/screens/system_admin_audit_history_screen.dart';
 import 'package:soko_mtandao/layouts/admin_layout.dart';
 import 'package:soko_mtandao/layouts/app_layout.dart';
 import 'package:soko_mtandao/layouts/auth_layout.dart';
@@ -295,6 +300,40 @@ class AppRouter {
               path: RouteNames.systemAdminCompliance,
               name: 'systemAdminCompliance',
               builder: (c, s) => const SystemAdminComplianceScreen(),
+            ),
+            GoRoute(
+              path: '/system-admin/payout-accounts',
+              name: 'systemAdminPayoutAccounts',
+              builder: (c, s) => const SystemAdminPayoutAccountsScreen(),
+            ),
+            GoRoute(
+              path: '/system-admin/payout-accounts/:accountId',
+              name: 'systemAdminPayoutAccountReview',
+              builder: (c, s) => SystemAdminPayoutAccountReviewScreen(
+                accountId: s.pathParameters['accountId']!,
+              ),
+            ),
+            GoRoute(
+              path: '/system-admin/refunds/:refundId',
+              name: 'systemAdminRefundReview',
+              builder: (c, s) => SystemAdminRefundReviewScreen(
+                refundId: s.pathParameters['refundId']!,
+              ),
+            ),
+            GoRoute(
+              path: '/system-admin/reports',
+              name: 'systemAdminReports',
+              builder: (c, s) => const SystemAdminOperationsReportScreen(),
+            ),
+            GoRoute(
+              path: '/system-admin/notifications',
+              name: 'systemAdminNotifications',
+              builder: (c, s) => const SystemAdminNotificationsScreen(),
+            ),
+            GoRoute(
+              path: '/system-admin/audit',
+              name: 'systemAdminAuditHistory',
+              builder: (c, s) => const SystemAdminAuditHistoryScreen(),
             ),
             GoRoute(
               path: RouteNames.managerHotel,

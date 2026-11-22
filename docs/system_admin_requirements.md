@@ -72,3 +72,11 @@ The system admin area is the operations console for Soko Mtandao. It must let au
   - `set_dispute_status(uuid, text, text)`
   - `set_account_freeze(uuid, boolean, text)`
   - `set_retention_policy_days(integer)`
+
+## Admin operations additions
+
+System administrators can search and page operational queues, review private KYC documents, review masked payout accounts, and look up accounts before freezing or unfreezing them. Review decisions use version checks and adverse decisions require a reason. The compliance workspace provides paged refund and investigation queues, and the operations report provides a copyable CSV snapshot.
+
+Disputes and refunds have a case journal for notes, status changes and ownership. In-app notifications are scoped to individual system administrators; unread new-dispute alerts are grouped by booking, while every dispute remains in the queue. A case note or assignment does not execute a refund; financial outcomes remain controlled by the existing payment workflow. Journal events and notifications begin when the relevant migrations are installed; earlier history is not reconstructed.
+
+The migrations must be applied before deploying the client changes. Client-reported authentication telemetry is unverified; use trusted authentication-provider logs for failed sign-in monitoring. Saved queue views are stored on the current device per signed-in administrator and may contain search text.
