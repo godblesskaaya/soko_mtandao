@@ -29,10 +29,11 @@ void main() {
       });
 
       expect(profile.activePersona, UserRole.hotelAdmin);
-      expect(
-        profile.availablePersonas,
-        [UserRole.customer, UserRole.hotelAdmin, UserRole.staff],
-      );
+      expect(profile.availablePersonas, [
+        UserRole.customer,
+        UserRole.hotelAdmin,
+        UserRole.staff,
+      ]);
       expect(profile.hasMultiplePersonas, isTrue);
       expect(profile.canUseHotelAdminPersona, isTrue);
       expect(profile.canUseStaffPersona, isTrue);
@@ -97,6 +98,20 @@ void main() {
       expect(profile.activePersona, UserRole.systemAdmin);
       expect(profile.isSystemAdmin, isTrue);
       expect(profile.needsInitialPathSelection, isFalse);
+    });
+
+    test('approved manager role can access workspace without a property', () {
+      final profile = AccessProfile.fromJson({
+        'active_persona': 'hotel_admin',
+        'roles': ['customer', 'hotel_admin'],
+        'selected_onboarding_path': 'manage_hotel',
+        'onboarding_status': 'completed',
+        'onboarding_step': 'done',
+        'has_seen_onboarding': true,
+        'manager_application_status': 'none',
+        'managed_hotel_count': 0,
+      });
+      expect(profile.canUseHotelAdminPersona, isTrue);
     });
 
     test('rejected manager application is surfaced clearly', () {

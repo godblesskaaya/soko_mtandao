@@ -23,7 +23,7 @@ class _SystemAdminDashboardScreenState
     ),
     (
       'applications',
-      'Pending manager applications',
+      'Pending legacy applications',
       Icons.business_center_outlined,
       RouteNames.systemAdminManagerApplications,
     ),
@@ -110,6 +110,18 @@ class _SystemAdminDashboardScreenState
                 route: metric.$4,
               ),
             ),
+          const AdminMetricCard(
+            label: 'Manager access requests',
+            value: 'Review',
+            icon: Icons.person_search_outlined,
+            route: RouteNames.systemAdminManagerAccess,
+          ),
+          const AdminMetricCard(
+            label: 'Property reviews',
+            value: 'Review',
+            icon: Icons.domain_verification_outlined,
+            route: RouteNames.systemAdminProperties,
+          ),
           const AdminMetricCard(
             label: 'Operations report',
             value: 'View',

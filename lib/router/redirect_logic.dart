@@ -68,20 +68,11 @@ String? globalRedirect(
     return _homeForAccess(accessProfile);
   }
 
-  final isCustomerShellRoute = path == RouteNames.guestHome ||
-      path == RouteNames.hotels ||
-      path == RouteNames.bookings ||
-      path == RouteNames.profile ||
-      matches(RouteNames.hotelDetail);
-
-  if (accessProfile.needsInitialPathSelection && isCustomerShellRoute) {
-    return RouteNames.onboardingHub;
-  }
-
   final onboardingPaths = {
     RouteNames.onboardingHub,
     RouteNames.managerOnboarding,
     RouteNames.staffOnboarding,
+    RouteNames.phoneVerification,
     RouteNames.pendingAccess,
     RouteNames.requestHotelAssociation,
   };
@@ -100,6 +91,7 @@ String? globalRedirect(
   }
 
   final isHotelAdminRoute = path.startsWith('/hotel-admin') ||
+      matches(RouteNames.propertyVerification) ||
       matches(RouteNames.managerHotel) ||
       matches('${RouteNames.hotelList}/:managerUserId') ||
       path == RouteNames.addHotel ||

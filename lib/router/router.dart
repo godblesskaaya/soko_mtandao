@@ -34,10 +34,12 @@ import 'package:soko_mtandao/features/management/presentation/screens/manager_te
 import 'package:soko_mtandao/features/management/presentation/screens/offering_management_screen.dart';
 import 'package:soko_mtandao/features/management/presentation/screens/room_management_screen.dart';
 import 'package:soko_mtandao/features/management/presentation/screens/room_occupancy_calendar_screen.dart';
-import 'package:soko_mtandao/features/onboarding/presentation/screens/manager_onboarding_screen.dart';
+import 'package:soko_mtandao/features/onboarding/presentation/screens/manager_account_onboarding_screen.dart';
+import 'package:soko_mtandao/features/onboarding/presentation/screens/property_due_diligence_screen.dart';
 import 'package:soko_mtandao/features/onboarding/presentation/screens/onboarding_hub_screen.dart';
 import 'package:soko_mtandao/features/onboarding/presentation/screens/pending_access_screen.dart';
 import 'package:soko_mtandao/features/onboarding/presentation/screens/staff_onboarding_screen.dart';
+import 'package:soko_mtandao/features/onboarding/presentation/screens/phone_verification_screen.dart';
 import 'package:soko_mtandao/features/settings/presentation/screens/delete_account_screen.dart';
 import 'package:soko_mtandao/features/settings/presentation/screens/profile_screen.dart';
 import 'package:soko_mtandao/features/staff/presentation/screens/request_association_screen.dart';
@@ -52,6 +54,8 @@ import 'package:soko_mtandao/features/system_admin/presentation/screens/system_a
 import 'package:soko_mtandao/features/system_admin/presentation/screens/system_admin_kyc_review_screen.dart';
 import 'package:soko_mtandao/features/system_admin/presentation/screens/system_admin_manager_application_review_screen.dart';
 import 'package:soko_mtandao/features/system_admin/presentation/screens/system_admin_manager_applications_screen.dart';
+import 'package:soko_mtandao/features/system_admin/presentation/screens/system_admin_manager_access_screen.dart';
+import 'package:soko_mtandao/features/system_admin/presentation/screens/system_admin_property_due_diligence_screen.dart';
 import 'package:soko_mtandao/features/system_admin/presentation/screens/system_admin_payout_accounts_screen.dart';
 import 'package:soko_mtandao/features/system_admin/presentation/screens/system_admin_refund_review_screen.dart';
 import 'package:soko_mtandao/features/system_admin/presentation/screens/system_admin_operations_report_screen.dart';
@@ -103,12 +107,17 @@ class AppRouter {
         GoRoute(
           path: RouteNames.managerOnboarding,
           name: 'managerOnboarding',
-          builder: (c, s) => const ManagerOnboardingScreen(),
+          builder: (c, s) => const ManagerAccountOnboardingScreen(),
         ),
         GoRoute(
           path: RouteNames.staffOnboarding,
           name: 'staffOnboarding',
           builder: (c, s) => const StaffOnboardingScreen(),
+        ),
+        GoRoute(
+          path: RouteNames.phoneVerification,
+          name: 'phoneVerification',
+          builder: (c, s) => const PhoneVerificationScreen(),
         ),
         GoRoute(
           path: RouteNames.pendingAccess,
@@ -270,6 +279,26 @@ class AppRouter {
               name: 'systemAdminManagerApplications',
               builder: (c, s) =>
                   const SystemAdminManagerApplicationsScreen(),
+            ),
+            GoRoute(
+              path: RouteNames.systemAdminManagerAccess,
+              name: 'systemAdminManagerAccess',
+              builder: (c, s) => const SystemAdminManagerAccessScreen(),
+            ),
+            GoRoute(
+              path: RouteNames.systemAdminProperties,
+              name: 'systemAdminProperties',
+              builder: (c, s) => const SystemAdminPropertyQueueScreen(),
+            ),
+            GoRoute(
+              path: '${RouteNames.systemAdminProperties}/:hotelId',
+              name: 'systemAdminPropertyReview',
+              builder: (c, s) => SystemAdminPropertyReviewScreen(hotelId: s.pathParameters['hotelId']!),
+            ),
+            GoRoute(
+              path: RouteNames.propertyVerification,
+              name: 'propertyVerification',
+              builder: (c, s) => PropertyDueDiligenceScreen(hotelId: s.pathParameters['hotelId']!),
             ),
             GoRoute(
               path:

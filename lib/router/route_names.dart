@@ -12,6 +12,7 @@ class RouteNames {
   static const onboardingHub = '/onboarding';
   static const managerOnboarding = '/onboarding/manager';
   static const staffOnboarding = '/onboarding/staff';
+  static const phoneVerification = '/onboarding/phone-verification';
   static const pendingAccess = '/onboarding/pending';
 
   // Staff
@@ -21,6 +22,7 @@ class RouteNames {
   // Hotel Admin
   static const hotelAdminHome = '/hotel-admin/home';
   static const managerHotel = '/manager-hotel/:hotelId';
+  static const propertyVerification = '/manager/property-verification/:hotelId';
   static const offerings = '/offerings/:hotelId';
   static const rooms = '/rooms/:hotelId';
   static const hotelBookings = '/bookings/:hotelId';
@@ -33,6 +35,8 @@ class RouteNames {
   static const systemAdminKycQueue = '/system-admin/kyc';
   static const systemAdminManagerApplications =
       '/system-admin/manager-applications';
+  static const systemAdminManagerAccess = '/system-admin/manager-access';
+  static const systemAdminProperties = '/system-admin/properties';
   static const systemAdminDisputes = '/system-admin/disputes';
   static const systemAdminAccounts = '/system-admin/accounts';
   static const systemAdminCompliance = '/system-admin/compliance';

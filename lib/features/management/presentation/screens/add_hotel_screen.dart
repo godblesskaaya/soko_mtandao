@@ -97,8 +97,9 @@ class _AddHotelScreenState extends ConsumerState<AddHotelScreen> {
     _checkInUntilController.text = hotel.checkInUntil ?? '';
     _checkOutUntilController.text = hotel.checkOutUntil ?? '';
     _stayRulesController.text = _formatMultilineList(hotel.stayRules);
-    _checkInRequirementsController.text =
-        _formatMultilineList(hotel.checkInRequirements);
+    _checkInRequirementsController.text = _formatMultilineList(
+      hotel.checkInRequirements,
+    );
 
     images = hotel.images
         .map<EditableImage>((url) => EditableImage.remote(url))
@@ -146,8 +147,9 @@ class _AddHotelScreenState extends ConsumerState<AddHotelScreen> {
             checkInUntil: _nullableText(_checkInUntilController.text),
             checkOutUntil: _nullableText(_checkOutUntilController.text),
             stayRules: _parseMultilineList(_stayRulesController.text),
-            checkInRequirements:
-                _parseMultilineList(_checkInRequirementsController.text),
+            checkInRequirements: _parseMultilineList(
+              _checkInRequirementsController.text,
+            ),
             website: _websiteController.text.isNotEmpty
                 ? _websiteController.text
                 : null,
@@ -174,8 +176,9 @@ class _AddHotelScreenState extends ConsumerState<AddHotelScreen> {
             checkInUntil: _nullableText(_checkInUntilController.text),
             checkOutUntil: _nullableText(_checkOutUntilController.text),
             stayRules: _parseMultilineList(_stayRulesController.text),
-            checkInRequirements:
-                _parseMultilineList(_checkInRequirementsController.text),
+            checkInRequirements: _parseMultilineList(
+              _checkInRequirementsController.text,
+            ),
             website: _websiteController.text.isNotEmpty
                 ? _websiteController.text
                 : null,
@@ -192,9 +195,12 @@ class _AddHotelScreenState extends ConsumerState<AddHotelScreen> {
           // Show success message
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-                content: Text(widget.hotelId != null
+              content: Text(
+                widget.hotelId != null
                     ? 'Hotel updated successfully'
-                    : 'Hotel added successfully')),
+                    : 'Property saved as a draft. Complete property verification before it can appear or be booked.',
+              ),
+            ),
           );
 
           Navigator.pop(context, true); // return success
@@ -218,9 +224,7 @@ class _AddHotelScreenState extends ConsumerState<AddHotelScreen> {
 
     /// ------- EDIT MODE -------
     if (widget.hotelId != null) {
-      final hotelAsync = ref.watch(
-        hotelDetailProvider(widget.hotelId!),
-      );
+      final hotelAsync = ref.watch(hotelDetailProvider(widget.hotelId!));
 
       return hotelAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -263,16 +267,32 @@ class _AddHotelScreenState extends ConsumerState<AddHotelScreen> {
 
                   _buildTextField("Hotel Name", _nameController),
                   _buildTextField("Address", _addressController),
-                  _buildTextField("Description", _descriptionController,
-                      maxLines: 3),
-                  _buildTextField("Check-in from", _checkInFromController,
-                      validator: (_) => null),
-                  _buildTextField("Check-in until", _checkInUntilController,
-                      validator: (_) => null),
-                  _buildTextField("Check-out until", _checkOutUntilController,
-                      validator: (_) => null),
-                  _buildTextField("Stay Rules", _stayRulesController,
-                      maxLines: 4, validator: (_) => null),
+                  _buildTextField(
+                    "Description",
+                    _descriptionController,
+                    maxLines: 3,
+                  ),
+                  _buildTextField(
+                    "Check-in from",
+                    _checkInFromController,
+                    validator: (_) => null,
+                  ),
+                  _buildTextField(
+                    "Check-in until",
+                    _checkInUntilController,
+                    validator: (_) => null,
+                  ),
+                  _buildTextField(
+                    "Check-out until",
+                    _checkOutUntilController,
+                    validator: (_) => null,
+                  ),
+                  _buildTextField(
+                    "Stay Rules",
+                    _stayRulesController,
+                    maxLines: 4,
+                    validator: (_) => null,
+                  ),
                   _buildHelperText(
                     context,
                     'Add one rule per line, for example: No smoking, No outside guests, Quiet hours after 10 PM.',
@@ -348,10 +368,12 @@ class _AddHotelScreenState extends ConsumerState<AddHotelScreen> {
                                     _lngController.text.trim(),
                                   ),
                                   onLocationSelected: (lat, lng) {
-                                    _latController.text =
-                                        lat.toStringAsFixed(6);
-                                    _lngController.text =
-                                        lng.toStringAsFixed(6);
+                                    _latController.text = lat.toStringAsFixed(
+                                      6,
+                                    );
+                                    _lngController.text = lng.toStringAsFixed(
+                                      6,
+                                    );
                                   },
                                 ),
                               ),
@@ -377,36 +399,50 @@ class _AddHotelScreenState extends ConsumerState<AddHotelScreen> {
                   _buildTextField("Region", _regionController),
                   _buildTextField("Country", _countryController),
                   _buildTextField("City", _cityController),
-                  _buildTextField("Phone Number", _phoneController,
-                      keyboard: TextInputType.phone, validator: (val) {
-                    if (val != null && val.isNotEmpty) {
-                      final phoneRegex = RegExp(r'^\+?[0-9]{7,15}$');
-                      if (!phoneRegex.hasMatch(val)) {
-                        return 'Please enter a valid phone number';
+                  _buildTextField(
+                    "Phone Number",
+                    _phoneController,
+                    keyboard: TextInputType.phone,
+                    validator: (val) {
+                      if (val != null && val.isNotEmpty) {
+                        final phoneRegex = RegExp(r'^\+?[0-9]{7,15}$');
+                        if (!phoneRegex.hasMatch(val)) {
+                          return 'Please enter a valid phone number';
+                        }
                       }
-                    }
-                    return null;
-                  }),
-                  _buildTextField("Email", _emailController,
-                      keyboard: TextInputType.emailAddress, validator: (val) {
-                    if (val != null && val.isNotEmpty) {
-                      final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-                      if (!emailRegex.hasMatch(val)) {
-                        return 'Please enter a valid email address';
+                      return null;
+                    },
+                  ),
+                  _buildTextField(
+                    "Email",
+                    _emailController,
+                    keyboard: TextInputType.emailAddress,
+                    validator: (val) {
+                      if (val != null && val.isNotEmpty) {
+                        final emailRegex = RegExp(
+                          r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                        );
+                        if (!emailRegex.hasMatch(val)) {
+                          return 'Please enter a valid email address';
+                        }
                       }
-                    }
-                    return null;
-                  }),
-                  _buildTextField("Website", _websiteController,
-                      validator: (val) {
-                    if (val != null && val.isNotEmpty) {
-                      final uri = Uri.tryParse(val);
-                      if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
-                        return 'Please enter a valid URL';
+                      return null;
+                    },
+                  ),
+                  _buildTextField(
+                    "Website",
+                    _websiteController,
+                    validator: (val) {
+                      if (val != null && val.isNotEmpty) {
+                        final uri = Uri.tryParse(val);
+                        if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
+                          return 'Please enter a valid URL';
+                        }
                       }
-                    }
-                    return null;
-                  }, keyboard: TextInputType.url),
+                      return null;
+                    },
+                    keyboard: TextInputType.url,
+                  ),
 
                   const SizedBox(height: 16),
 
@@ -432,8 +468,10 @@ class _AddHotelScreenState extends ConsumerState<AddHotelScreen> {
                       setState(() {
                         // Filter the full list to keep only the selected ones
                         selectedAmenities = allAmenities
-                            .where((amenity) =>
-                                selectedIds.contains(amenity.amenityId))
+                            .where(
+                              (amenity) =>
+                                  selectedIds.contains(amenity.amenityId),
+                            )
                             .toList();
                       });
                     },
@@ -470,7 +508,7 @@ class _AddHotelScreenState extends ConsumerState<AddHotelScreen> {
                                   image: img.isRemote
                                       ? NetworkImage(img.path)
                                       : FileImage(File(img.path))
-                                          as ImageProvider,
+                                            as ImageProvider,
                                   width: 80,
                                   height: 80,
                                   fit: BoxFit.cover,
@@ -505,7 +543,8 @@ class _AddHotelScreenState extends ConsumerState<AddHotelScreen> {
                   ElevatedButton(
                     onPressed: editState.isLoading ? null : _submit,
                     child: Text(
-                        widget.hotelId == null ? "Save Hotel" : "Update Hotel"),
+                      widget.hotelId == null ? "Save Hotel" : "Update Hotel",
+                    ),
                   ),
                 ],
               ),
@@ -526,7 +565,8 @@ class _AddHotelScreenState extends ConsumerState<AddHotelScreen> {
         controller: controller,
         maxLines: maxLines,
         keyboardType: keyboard,
-        validator: validator ??
+        validator:
+            validator ??
             (val) => (val == null || val.isEmpty) ? "Required" : null,
         decoration: InputDecoration(
           labelText: label,
@@ -543,10 +583,9 @@ class _AddHotelScreenState extends ConsumerState<AddHotelScreen> {
         alignment: Alignment.centerLeft,
         child: Text(
           text,
-          style: Theme.of(context)
-              .textTheme
-              .bodySmall
-              ?.copyWith(color: Colors.black54),
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: Colors.black54),
         ),
       ),
     );

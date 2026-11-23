@@ -80,3 +80,5 @@ System administrators can search and page operational queues, review private KYC
 Disputes and refunds have a case journal for notes, status changes and ownership. In-app notifications are scoped to individual system administrators; unread new-dispute alerts are grouped by booking, while every dispute remains in the queue. A case note or assignment does not execute a refund; financial outcomes remain controlled by the existing payment workflow. Journal events and notifications begin when the relevant migrations are installed; earlier history is not reconstructed.
 
 The migrations must be applied before deploying the client changes. Client-reported authentication telemetry is unverified; use trusted authentication-provider logs for failed sign-in monitoring. Saved queue views are stored on the current device per signed-in administrator and may contain search text.
+
+Personal manager-access approval and per-property authority/beneficial-owner review are separate. New property reviews gate public listing and booking; existing payout checks remain separate. See `docs/onboarding_due_diligence_rollout.md` before applying the migrations.

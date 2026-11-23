@@ -29,7 +29,9 @@ class OnboardingHubScreen extends ConsumerWidget {
                 'Use Soko Mtandao as a customer right away. You can still apply for operator access later.',
             ctaLabel: 'Continue as Customer',
             onTap: () async {
-              await ref.read(authNotifierProvider).chooseOnboardingPath('customer');
+              await ref
+                  .read(authNotifierProvider)
+                  .chooseOnboardingPath('customer');
               if (context.mounted) context.go(RouteNames.guestHome);
             },
           ),
@@ -39,7 +41,7 @@ class OnboardingHubScreen extends ConsumerWidget {
             title: 'Manage a hotel',
             subtitle: accessProfile.managerApplicationStatus == 'approved'
                 ? 'Your manager access is approved. Open the manager workspace or refine your application details.'
-                : 'Complete your profile, KYC, and first property details before sending an application for review.',
+                : 'Complete your personal profile and identity review first. You can add properties after manager access is approved.',
             ctaLabel: accessProfile.managerApplicationStatus == 'approved'
                 ? 'Open Manager Workspace'
                 : 'Start Manager Onboarding',
@@ -70,7 +72,9 @@ class OnboardingHubScreen extends ConsumerWidget {
                 ? 'Open Staff Workspace'
                 : 'Start Staff Onboarding',
             onTap: () async {
-              await ref.read(authNotifierProvider).chooseOnboardingPath('join_team');
+              await ref
+                  .read(authNotifierProvider)
+                  .chooseOnboardingPath('join_team');
               if (!context.mounted) return;
               if (accessProfile.canUseStaffPersona) {
                 await ref
@@ -121,10 +125,7 @@ class _PathCard extends StatelessWidget {
           children: [
             Icon(icon, size: 32),
             const SizedBox(height: 10),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 6),
             Text(subtitle),
             const SizedBox(height: 12),

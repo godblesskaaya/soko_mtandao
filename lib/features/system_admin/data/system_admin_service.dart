@@ -11,7 +11,7 @@ class SystemAdminService {
     final row = await _client
         .from('kyc_profiles')
         .select(
-          'id,user_id,legal_name,national_id,date_of_birth,physical_address,phone_verified,status,submitted_at,approved_at,rejected_at,suspended_at,review_notes,metadata,created_at,updated_at,kyc_documents(id,document_type,document_url,created_at)',
+          'id,user_id,legal_name,national_id,date_of_birth,physical_address,phone_verified,status,submitted_at,approved_at,rejected_at,suspended_at,reviewed_by,review_notes,metadata,created_at,updated_at,business_registration_number,tax_identification_number,business_type,beneficial_owner_name,beneficial_owner_national_id,compliance_contact_phone,compliance_contact_email,payout_terms_accepted_at,payout_terms_version,kyc_documents(id,document_type,document_url,created_at)',
         )
         .eq('user_id', userId)
         .maybeSingle();

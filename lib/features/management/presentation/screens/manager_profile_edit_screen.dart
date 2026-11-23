@@ -4,6 +4,16 @@ import 'package:soko_mtandao/core/errors/error_mapper.dart';
 import 'package:soko_mtandao/core/services/providers.dart';
 import 'package:soko_mtandao/features/management/presentation/riverpod/manager_providers.dart';
 
+/// A contact number is optional during account setup, but must be well formed
+/// when supplied. Payout verification is a separate step.
+String? validateOptionalManagerPhone(String? value) {
+  if (value == null || value.trim().isEmpty) return null;
+  if (!RegExp(r'^\+?[0-9]{7,15}$').hasMatch(value.trim())) {
+    return 'Use a valid phone number';
+  }
+  return null;
+}
+
 class ManagerProfileEditScreen extends ConsumerStatefulWidget {
   const ManagerProfileEditScreen({super.key});
 
@@ -49,8 +59,9 @@ class _ManagerProfileEditScreenState
 
     _firstNameCtrl.text = firstName;
     _lastNameCtrl.text = lastName;
-    _phoneCtrl.text =
-        (user?.phone ?? metadata['phone'] ?? '').toString().trim();
+    _phoneCtrl.text = (user?.phone ?? metadata['phone'] ?? '')
+        .toString()
+        .trim();
     _titleCtrl.text = (metadata['managerTitle'] ?? '').toString().trim();
     _bioCtrl.text = (metadata['bio'] ?? '').toString().trim();
     _email = user?.email ?? '';
@@ -70,7 +81,9 @@ class _ManagerProfileEditScreenState
     if (!_formKey.currentState!.validate()) return;
 
     try {
-      await ref.read(managerProfileUpdateProvider.notifier).update(
+      await ref
+          .read(managerProfileUpdateProvider.notifier)
+          .update(
             ManagerProfileUpdateInput(
               firstName: _firstNameCtrl.text.trim(),
               lastName: _lastNameCtrl.text.trim(),
@@ -87,9 +100,9 @@ class _ManagerProfileEditScreenState
       Navigator.of(context).pop();
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(userMessageForError(error))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(userMessageForError(error))));
     }
   }
 
@@ -165,19 +178,10 @@ class _ManagerProfileEditScreenState
                 keyboardType: TextInputType.phone,
                 textInputAction: TextInputAction.next,
                 decoration: const InputDecoration(
-                  labelText: 'Phone',
+                  labelText: 'Phone (optional)',
                   hintText: '+255700000000',
                 ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Phone is required';
-                  }
-                  final phoneRegex = RegExp(r'^\+?[0-9]{7,15}$');
-                  if (!phoneRegex.hasMatch(value.trim())) {
-                    return 'Use a valid phone number';
-                  }
-                  return null;
-                },
+                validator: validateOptionalManagerPhone,
               ),
               const SizedBox(height: 12),
               TextFormField(

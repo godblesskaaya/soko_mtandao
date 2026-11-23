@@ -53,9 +53,11 @@ class AccessProfile {
       }
     }
 
-    final rawActivePersona =
-        roleFromString((json['active_persona'] ?? 'guest').toString());
-    final activePersona = rawActivePersona != UserRole.systemAdmin &&
+    final rawActivePersona = roleFromString(
+      (json['active_persona'] ?? 'guest').toString(),
+    );
+    final activePersona =
+        rawActivePersona != UserRole.systemAdmin &&
             dedupedRoles.contains(UserRole.systemAdmin)
         ? UserRole.systemAdmin
         : rawActivePersona;
@@ -64,14 +66,13 @@ class AccessProfile {
       activePersona: activePersona,
       availablePersonas: dedupedRoles,
       selectedPath: json['selected_onboarding_path']?.toString(),
-      onboardingStatus:
-          (json['onboarding_status'] ?? 'not_started').toString(),
+      onboardingStatus: (json['onboarding_status'] ?? 'not_started').toString(),
       onboardingStep: (json['onboarding_step'] ?? 'welcome').toString(),
       hasSeenOnboarding: json['has_seen_onboarding'] == true,
-      staffAssociationStatus:
-          (json['staff_association_status'] ?? 'none').toString(),
-      managerApplicationStatus:
-          (json['manager_application_status'] ?? 'none').toString(),
+      staffAssociationStatus: (json['staff_association_status'] ?? 'none')
+          .toString(),
+      managerApplicationStatus: (json['manager_application_status'] ?? 'none')
+          .toString(),
       kycStatus: (json['kyc_status'] ?? 'pending').toString(),
       managedHotelCount: (json['managed_hotel_count'] as num?)?.toInt() ?? 0,
     );
@@ -91,8 +92,11 @@ class AccessProfile {
 
   bool get isManagerPending =>
       selectedPath == 'manage_hotel' &&
-      const {'draft', 'submitted', 'under_review'}
-          .contains(managerApplicationStatus);
+      const {
+        'draft',
+        'submitted',
+        'under_review',
+      }.contains(managerApplicationStatus);
 
   bool get isManagerRejected =>
       selectedPath == 'manage_hotel' && managerApplicationStatus == 'rejected';
@@ -106,16 +110,15 @@ class AccessProfile {
   bool get canUseStaffPersona =>
       hasPersona(UserRole.staff) && staffAssociationStatus == 'accepted';
 
-  bool get canUseHotelAdminPersona =>
-      hasPersona(UserRole.hotelAdmin) &&
-      (managerApplicationStatus == 'approved' || managedHotelCount > 0);
+  // The manager role is granted by administrator approval; owning a property
+  // is a separate process and is not required to enter the workspace.
+  bool get canUseHotelAdminPersona => hasPersona(UserRole.hotelAdmin);
 
-  bool get hasActiveOperatorOnboarding =>
-      selectedPath == 'manage_hotel'
-          ? !canUseHotelAdminPersona
-          : selectedPath == 'join_team'
-              ? !canUseStaffPersona
-              : false;
+  bool get hasActiveOperatorOnboarding => selectedPath == 'manage_hotel'
+      ? !canUseHotelAdminPersona
+      : selectedPath == 'join_team'
+      ? !canUseStaffPersona
+      : false;
 
   String get onboardingSummary {
     if (selectedPath == 'manage_hotel') {

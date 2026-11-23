@@ -72,9 +72,7 @@ class _ManagerHotelDetailScreenState
           } catch (_) {}
         },
         child: hotelAsync.when(
-          loading: () => const Center(
-            child: CircularProgressIndicator(),
-          ),
+          loading: () => const Center(child: CircularProgressIndicator()),
           error: (err, _) => ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
@@ -104,6 +102,21 @@ class _ManagerHotelDetailScreenState
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               children: [
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.verified_outlined),
+                    title: const Text('Property verification'),
+                    subtitle: const Text(
+                      'Review the evidence and approval status for this property.',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.pushNamed(
+                      'propertyVerification',
+                      pathParameters: {'hotelId': widget.hotelId},
+                    ),
+                  ),
+                ),
+
                 /// 🖼️ Cover Image
                 if (hotel.images.isNotEmpty)
                   ClipRRect(
@@ -121,10 +134,9 @@ class _ManagerHotelDetailScreenState
                 /// 🏨 Name & Location
                 Text(
                   hotel.name,
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.bold),
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 4),
 
@@ -132,9 +144,7 @@ class _ManagerHotelDetailScreenState
                   children: [
                     const Icon(Icons.location_on, size: 18),
                     const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(hotel.address),
-                    ),
+                    Expanded(child: Text(hotel.address)),
                   ],
                 ),
 
@@ -142,11 +152,7 @@ class _ManagerHotelDetailScreenState
                   children: [
                     const Icon(Icons.map, size: 18),
                     const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        "${hotel.lat} ${hotel.lng}",
-                      ),
-                    ),
+                    Expanded(child: Text("${hotel.lat} ${hotel.lng}")),
                   ],
                 ),
 
@@ -219,10 +225,7 @@ class _ManagerHotelDetailScreenState
                 ],
 
                 /// ⚡ Manage Actions
-                Text(
-                  "Manage",
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
+                Text("Manage", style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 12),
 
                 Wrap(
@@ -264,11 +267,7 @@ class _ManagerHotelDetailScreenState
     );
   }
 
-  Widget _buildActionButton(
-    String label,
-    IconData icon,
-    VoidCallback onTap,
-  ) {
+  Widget _buildActionButton(String label, IconData icon, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(

@@ -21,7 +21,17 @@ class PendingAccessScreen extends ConsumerWidget {
 
     if (accessProfile.selectedPath == 'manage_hotel') {
       title = 'Manager access is in progress';
-      if (accessProfile.managerApplicationStatus == 'rejected') {
+      if (accessProfile.canUseHotelAdminPersona) {
+        title = 'Manager access is approved';
+        subtitle = 'Open the manager workspace to add and manage properties.';
+        actionLabel = 'Open manager workspace';
+        action = () async {
+          await ref
+              .read(authNotifierProvider)
+              .setActivePersona(UserRole.hotelAdmin);
+          if (context.mounted) context.go(RouteNames.hotelAdminHome);
+        };
+      } else if (accessProfile.managerApplicationStatus == 'rejected') {
         subtitle =
             'Your manager application needs updates. Review your profile, KYC, and property details before submitting again.';
         actionLabel = 'Update manager application';
@@ -32,14 +42,16 @@ class PendingAccessScreen extends ConsumerWidget {
             'Switch to the Hotel Admin persona from your profile or open the manager workspace directly.';
         actionLabel = 'Open manager workspace';
         action = () async {
-          await ref.read(authNotifierProvider).setActivePersona(UserRole.hotelAdmin);
+          await ref
+              .read(authNotifierProvider)
+              .setActivePersona(UserRole.hotelAdmin);
           if (context.mounted) {
             context.go(RouteNames.hotelAdminHome);
           }
         };
       } else {
         subtitle =
-            'Your application is saved and waiting for review. You can still explore and book as a customer in the meantime.';
+            'Check your manager-access request or continue onboarding. You can still explore and book as a customer.';
         actionLabel = 'View manager application';
         action = () => context.go(RouteNames.managerOnboarding);
       }

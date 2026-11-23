@@ -34,9 +34,19 @@ class AdminPage extends StatelessWidget {
                   RouteNames.systemAdminKycQueue,
                 ),
                 (
-                  'Manager applications',
+                  'Legacy applications',
                   Icons.business_center_outlined,
                   RouteNames.systemAdminManagerApplications,
+                ),
+                (
+                  'Manager access',
+                  Icons.person_search_outlined,
+                  RouteNames.systemAdminManagerAccess,
+                ),
+                (
+                  'Property reviews',
+                  Icons.domain_verification_outlined,
+                  RouteNames.systemAdminProperties,
                 ),
                 (
                   'Payout accounts',
@@ -59,7 +69,11 @@ class AdminPage extends StatelessWidget {
                   RouteNames.systemAdminCompliance,
                 ),
                 ('Reports', Icons.assessment_outlined, '/system-admin/reports'),
-                ('Notifications', Icons.notifications_outlined, '/system-admin/notifications'),
+                (
+                  'Notifications',
+                  Icons.notifications_outlined,
+                  '/system-admin/notifications',
+                ),
                 ('Audit history', Icons.history, '/system-admin/audit'),
                 ('Profile', Icons.person_outline, RouteNames.profile),
               ])

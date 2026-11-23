@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:soko_mtandao/features/system_admin/data/system_admin_service.dart';
+import 'package:soko_mtandao/features/system_admin/presentation/widgets/admin_kyc_business_info.dart';
 import 'package:soko_mtandao/features/system_admin/presentation/widgets/admin_widgets.dart';
 import 'package:soko_mtandao/router/route_names.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -79,8 +80,9 @@ class _SystemAdminKycReviewScreenState
         },
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('KYC marked $status.')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('KYC marked $status.')));
       _notesController.clear();
       _refresh();
     } catch (error) {
@@ -214,10 +216,15 @@ class _SystemAdminKycReviewScreenState
                         label: 'Updated',
                         value: _text(row['updated_at']),
                       ),
+                      AdminInfoRow(
+                        label: 'Reviewed by',
+                        value: _text(row['reviewed_by']),
+                      ),
                     ],
                   ),
                 ),
               ),
+              AdminKycBusinessInfo(row: row),
               const AdminSectionTitle(title: 'Documents'),
               if (documents.isEmpty)
                 const Text('No documents attached.')

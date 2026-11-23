@@ -18,7 +18,11 @@ abstract class HotelDetailDataSource {
 
   /// Fetch room availability for a specific offering & date
   Future<List<RoomModel>> fetchRoomAvailability(
-      String hotelId, String offeringId, DateTime start, DateTime end);
+    String hotelId,
+    String offeringId,
+    DateTime start,
+    DateTime end,
+  );
 }
 
 class HotelRemoteDataSource implements HotelDetailDataSource {
@@ -34,13 +38,14 @@ class HotelRemoteDataSource implements HotelDetailDataSource {
     if (row is! Map) return null;
     final raw = row['amenities'];
     if (raw is! Map) return null;
-    return Map<String, dynamic>.from(raw as Map);
+    return Map<String, dynamic>.from(raw);
   }
 
   @override
   Future<HotelModel> fetchHotelDetail(String hotelId) async {
-    final hotelRow =
-        await supabase.from('hotels').select().eq('id', hotelId).single();
+    final hotelRow = await supabase
+        .rpc('get_public_hotel', params: {'p_hotel_id': hotelId})
+        .single();
     final amenityRows = await supabase
         .from('hotel_amenities')
         .select('amenities:amenity_id(amenity_id,name,icon_url)')
@@ -83,33 +88,45 @@ class HotelRemoteDataSource implements HotelDetailDataSource {
         final amenity = _extractAmenityMap(row);
         if (offeringId.isEmpty || amenity == null) continue;
         final bucket = amenitiesByOffering.putIfAbsent(
-            offeringId, () => <Map<String, dynamic>>[]);
+          offeringId,
+          () => <Map<String, dynamic>>[],
+        );
         bucket.add(amenity);
       }
     }
 
-    return offerings.map((row) {
-      final id = (row['id'] ?? '').toString();
-      final enriched = Map<String, dynamic>.from(row)
-        ..putIfAbsent('images', () => const <String>[])
-        ..['amenities'] =
-            amenitiesByOffering[id] ?? const <Map<String, dynamic>>[];
-      return OfferingModel.fromJson(enriched);
-    }).toList(growable: false);
+    return offerings
+        .map((row) {
+          final id = (row['id'] ?? '').toString();
+          final enriched = Map<String, dynamic>.from(row)
+            ..putIfAbsent('images', () => const <String>[])
+            ..['amenities'] =
+                amenitiesByOffering[id] ?? const <Map<String, dynamic>>[];
+          return OfferingModel.fromJson(enriched);
+        })
+        .toList(growable: false);
   }
 
   @override
   Future<List<RoomModel>> fetchRoomAvailability(
-      String hotelId, String offeringId, DateTime start, DateTime end) async {
-    final response = await supabase.rpc('get_available_rooms', params: {
-      'p_hotel_id': hotelId,
-      'p_offering_id': offeringId,
-      'p_start': formatYmd(start),
-      'p_end': formatYmd(end),
-    });
+    String hotelId,
+    String offeringId,
+    DateTime start,
+    DateTime end,
+  ) async {
+    final response = await supabase.rpc(
+      'get_available_rooms',
+      params: {
+        'p_hotel_id': hotelId,
+        'p_offering_id': offeringId,
+        'p_start': formatYmd(start),
+        'p_end': formatYmd(end),
+      },
+    );
 
-    final availableRooms =
-        (response as List).map((item) => RoomModel.fromJson(item)).toList();
+    final availableRooms = (response as List)
+        .map((item) => RoomModel.fromJson(item))
+        .toList();
     return availableRooms;
   }
 }

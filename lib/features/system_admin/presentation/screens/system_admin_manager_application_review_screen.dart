@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:soko_mtandao/features/system_admin/data/system_admin_service.dart';
+import 'package:soko_mtandao/features/system_admin/presentation/widgets/admin_operator_due_diligence.dart';
 import 'package:soko_mtandao/features/system_admin/presentation/widgets/admin_widgets.dart';
 import 'package:soko_mtandao/router/route_names.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -87,8 +88,9 @@ class _SystemAdminManagerApplicationReviewScreenState
         },
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Application marked $status.')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Application marked $status.')));
       _notesController.clear();
       _refresh();
     } catch (error) {
@@ -238,6 +240,7 @@ class _SystemAdminManagerApplicationReviewScreenState
                   ),
                 ),
               ),
+              AdminOperatorDueDiligence(applicationId: widget.applicationId),
               if (previousNotes.isNotEmpty) ...[
                 const AdminSectionTitle(title: 'Previous review notes'),
                 Text(previousNotes),
